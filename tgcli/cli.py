@@ -14,7 +14,7 @@ import click
 from pyrogram import raw, utils
 from pyrogram.errors import FloodWait, SessionPasswordNeeded
 
-from .client import ConfigError, build_client, fmt_peer
+from .client import ConfigError, build_client, fmt_peer, peer_matches, peer_search_text
 
 
 def _run(coro):
@@ -191,8 +191,8 @@ def dialogs(query, limit, as_json):
             off_peer = await app.resolve_peer(utils.get_peer_id(last.peer_id))
         async for d in app.get_dialogs(limit=limit):
             chat = d.chat
-            name = fmt_peer(chat)
-            if query and query.lower() not in name.lower():
+            name = peer_search_text(chat) or fmt_peer(chat)
+            if query and not peer_matches(chat, query):
                 continue
             if as_json:
                 click.echo(
@@ -361,8 +361,8 @@ def contacts(query):
         app = build_client()
         await app.start()
         for c in await app.get_contacts():
-            name = fmt_peer(c)
-            if query and query.lower() not in name.lower():
+            name = peer_search_text(c) or fmt_peer(c)
+            if query and not peer_matches(c, query):
                 continue
             click.echo(f"{c.id:<12} @{c.username or '-'}  {name}")
         await app.stop()

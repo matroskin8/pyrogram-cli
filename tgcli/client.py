@@ -69,3 +69,16 @@ def fmt_peer(peer) -> str:
     if name:
         return name
     return getattr(peer, "title", None) or str(getattr(peer, "id", "?"))
+
+
+def peer_search_text(peer) -> str:
+    first = getattr(peer, "first_name", None) or ""
+    last = getattr(peer, "last_name", None) or ""
+    title = getattr(peer, "title", None) or ""
+    username = getattr(peer, "username", None) or ""
+    name = f"{first} {last}".strip() or title
+    return f"{name} @{username}".strip() if username else name
+
+
+def peer_matches(peer, query: str) -> bool:
+    return query.casefold() in peer_search_text(peer).casefold()
